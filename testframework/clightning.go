@@ -81,6 +81,9 @@ func NewCLightningNode(testDir string, bitcoin *BitcoinNode, id int) (*CLightnin
 		fmt.Sprintf("--bitcoin-rpcport=%s", bitcoinRpcPort),
 		fmt.Sprintf("--bitcoin-datadir=%s", bitcoin.DataDir),
 		fmt.Sprintf("--developer"),
+		// cln-grpc listens on port 9736 by default, so nodes that start
+		// together fail to bind it and lightningd shuts down.
+		"--disable-plugin=cln-grpc",
 	}
 
 	// Check socket path length before proceeding
@@ -120,22 +123,20 @@ func NewCLightningNode(testDir string, bitcoin *BitcoinNode, id int) (*CLightnin
 func (n *CLightningNode) Run(waitForReady, waitForBitcoinSynced bool) error {
 	n.DaemonProcess.Run()
 
-	// Establish RPC connection first
-	var counter int
+	// Establish RPC connection first. lightningd creates its socket only
+	// after it has started its plugins and set up its database, which
+	// takes a while when many nodes start at once.
 	var err error
+	deadline := time.Now().Add(TIMEOUT)
 	for {
-		if counter > 20 {
-			return fmt.Errorf("too many retries establishing RPC connection: %w", err)
-		}
-
 		err = n.StartProxy()
-		if err != nil {
-			counter++
-			time.Sleep(500 * time.Millisecond)
-			continue
+		if err == nil {
+			break
 		}
-
-		break
+		if time.Now().After(deadline) {
+			return fmt.Errorf("timed out establishing RPC connection: %w", err)
+		}
+		time.Sleep(500 * time.Millisecond)
 	}
 
 	if waitForReady {
