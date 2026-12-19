@@ -180,11 +180,11 @@ func (a *testAssertions) fail(defaultMsg string, msgAndArgs ...any) {
 		return
 	}
 	if format, ok := msgAndArgs[0].(string); ok {
-		if len(msgAndArgs) == 1 {
-			a.t.Fatal(format)
-			return
+		msg := format
+		if len(msgAndArgs) > 1 {
+			msg = fmt.Sprintf(format, msgAndArgs[1:]...)
 		}
-		a.t.Fatalf(format, msgAndArgs[1:]...)
+		a.t.Fatalf("%s: %s", msg, defaultMsg)
 		return
 	}
 	a.t.Fatalf("%s: %v", defaultMsg, msgAndArgs)
