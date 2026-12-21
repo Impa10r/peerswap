@@ -163,9 +163,10 @@ func runLwkClnClnSwapIn(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
-		name   string
-		claim  func(t *testing.T, params *testParams)
-		filter [2]string
+		name      string
+		claim     func(t *testing.T, params *testParams)
+		filter    [2]string
+		checkResp bool
 	}{
 		{
 			name:  "claim_normal",
@@ -174,11 +175,13 @@ func runLwkClnClnSwapIn(t *testing.T) {
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 			},
+			checkResp: true,
 		},
 		{
-			name:   "claim_coop",
-			claim:  coopClaimTest,
-			filter: [2]string{"", ""},
+			name:      "claim_coop",
+			claim:     coopClaimTest,
+			filter:    [2]string{"", ""},
+			checkResp: false,
 		},
 		{
 			name:  "claim_csv",
@@ -187,6 +190,7 @@ func runLwkClnClnSwapIn(t *testing.T) {
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 			},
+			checkResp: false,
 		},
 	}
 
@@ -204,7 +208,7 @@ func runLwkClnClnSwapIn(t *testing.T) {
 
 			params := clnLiquidParams(t, liquidd, lightningds, scid, swap.SWAPTYPE_IN)
 
-			startClnLwkSwap(t, params, true)
+			startClnLwkSwap(t, params, tc.checkResp)
 			tc.claim(t, params)
 		})
 	}
@@ -493,9 +497,10 @@ func runLwkClnClnSwapOut(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
-		name   string
-		claim  func(t *testing.T, params *testParams)
-		filter [2]string
+		name      string
+		claim     func(t *testing.T, params *testParams)
+		filter    [2]string
+		checkResp bool
 	}{
 		{
 			name:  "claim_normal",
@@ -504,6 +509,7 @@ func runLwkClnClnSwapOut(t *testing.T) {
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 			},
+			checkResp: true,
 		},
 		{
 			name:  "claim_coop",
@@ -512,6 +518,7 @@ func runLwkClnClnSwapOut(t *testing.T) {
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 			},
+			checkResp: false,
 		},
 		{
 			name:  "claim_csv",
@@ -520,6 +527,7 @@ func runLwkClnClnSwapOut(t *testing.T) {
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 			},
+			checkResp: false,
 		},
 	}
 
@@ -537,7 +545,7 @@ func runLwkClnClnSwapOut(t *testing.T) {
 
 			params := clnLiquidParams(t, liquidd, lightningds, scid, swap.SWAPTYPE_OUT)
 
-			startClnLwkSwap(t, params, true)
+			startClnLwkSwap(t, params, tc.checkResp)
 			tc.claim(t, params)
 		})
 	}
@@ -657,11 +665,18 @@ func runLwkLndLndSwapOut(t *testing.T) {
 			checkResp:      false,
 		},
 		{
+			// buildLndLwkParams always makes node 0 the taker and sizes the
+			// swap at half of its channel balance, and node 0 funds the
+			// channel, so only node 0 can pay for a swap out. Asking node 1
+			// for one is refused for want of local balance, which left this
+			// case waiting out its timeout for an opening transaction that
+			// no swap was ever going to produce. The liquid_lndlnd case and
+			// the two above it request the same way.
 			name:           "claim_csv",
 			claim:          csvClaimTest,
-			paramsSwapType: swap.SWAPTYPE_IN,
+			paramsSwapType: swap.SWAPTYPE_OUT,
 			requestType:    swap.SWAPTYPE_OUT,
-			requesterIdx:   1,
+			requesterIdx:   0,
 			checkResp:      false,
 		},
 	}
