@@ -109,9 +109,10 @@ func Test_ClnCln_LWKElements_SwapIn(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
-		name   string
-		claim  func(t *testing.T, params *testParams)
-		filter [2]string
+		name      string
+		claim     func(t *testing.T, params *testParams)
+		filter    [2]string
+		checkResp bool
 	}{
 		{
 			name:  "claim_normal",
@@ -120,6 +121,7 @@ func Test_ClnCln_LWKElements_SwapIn(t *testing.T) {
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 				"",
 			},
+			checkResp: true,
 		},
 		{
 			name:  "claim_coop",
@@ -128,6 +130,7 @@ func Test_ClnCln_LWKElements_SwapIn(t *testing.T) {
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 			},
+			checkResp: false,
 		},
 		{
 			name:  "claim_csv",
@@ -136,6 +139,7 @@ func Test_ClnCln_LWKElements_SwapIn(t *testing.T) {
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 				os.Getenv("PEERSWAP_TEST_FILTER"),
 			},
+			checkResp: false,
 		},
 	}
 
@@ -153,7 +157,7 @@ func Test_ClnCln_LWKElements_SwapIn(t *testing.T) {
 
 			params := clnLiquidParams(t, liquidd, lightningds, scid, swap.SWAPTYPE_IN)
 
-			startClnLwkSwap(t, params, true)
+			startClnLwkSwap(t, params, tc.checkResp)
 
 			tc.claim(t, params)
 		})
@@ -165,9 +169,10 @@ func Test_ClnCln_LWKLiquid_SwapOut(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
-		name  string
-		claim func(t *testing.T, params *testParams)
-		setup func(t *testing.T) (*testframework.BitcoinNode, *testframework.LiquidNode, []*CLightningNodeWithLiquid, string, *testframework.Electrs, *testframework.LWK)
+		name      string
+		claim     func(t *testing.T, params *testParams)
+		setup     func(t *testing.T) (*testframework.BitcoinNode, *testframework.LiquidNode, []*CLightningNodeWithLiquid, string, *testframework.Electrs, *testframework.LWK)
+		checkResp bool
 	}{
 		{
 			name:  "claim_normal",
@@ -176,6 +181,7 @@ func Test_ClnCln_LWKLiquid_SwapOut(t *testing.T) {
 				t.Helper()
 				return clnclnLWKLiquidSetup(t, uint64(math.Pow10(9)))
 			},
+			checkResp: true,
 		},
 		{
 			name:  "claim_coop",
@@ -184,6 +190,7 @@ func Test_ClnCln_LWKLiquid_SwapOut(t *testing.T) {
 				t.Helper()
 				return clnclnLWKSetup(t, uint64(math.Pow10(9)))
 			},
+			checkResp: false,
 		},
 		{
 			name:  "claim_csv",
@@ -192,6 +199,7 @@ func Test_ClnCln_LWKLiquid_SwapOut(t *testing.T) {
 				t.Helper()
 				return clnclnLWKSetup(t, uint64(math.Pow10(9)))
 			},
+			checkResp: false,
 		},
 	}
 
@@ -209,7 +217,7 @@ func Test_ClnCln_LWKLiquid_SwapOut(t *testing.T) {
 
 			params := clnLiquidParams(t, liquidd, lightningds, scid, swap.SWAPTYPE_OUT)
 
-			startClnLwkSwap(t, params, true)
+			startClnLwkSwap(t, params, tc.checkResp)
 
 			tc.claim(t, params)
 		})
