@@ -62,6 +62,18 @@ jobs:
             misc_3,
             lnd,
           ]
+        # The lwk vectors run an electrs indexer and an lwk server on top of
+        # the daemons every vector starts, so they need more of the runner
+        # than the rest. At the shared parallelism they starve each other,
+        # which shows up as daemons dropping their rpc connections rather
+        # than as a test that disagrees with the code.
+        include:
+          - vector: lwk_clncln
+            parallel: "2"
+          - vector: lwk_mixed
+            parallel: "2"
+          - vector: lwk_lndlnd
+            parallel: "2"
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -103,7 +115,7 @@ jobs:
       # For more context, see the issue in this failed job: https://github.com/ElementsProject/peerswap/actions/runs/16064376179/job/45336040866?pr=385
       - name: Run integration tests
         env:
-          INTEGRATION_TEST_PARALLEL: "6"
+          INTEGRATION_TEST_PARALLEL: ${{ matrix.parallel || '6' }}
           SKIP_BUILD_TEST_BINS: "1"
         run: |
           nix-shell --run "RUN_INTEGRATION_TESTS=1 PAYMENT_RETRY_TIME=10 PEERSWAP_TEST_FILTER=$PEERSWAP_TEST_FILTER INTEGRATION_TEST_PARALLEL=$INTEGRATION_TEST_PARALLEL make test-matrix-${{ matrix.vector }}"
