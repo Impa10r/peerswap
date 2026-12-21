@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/elementsproject/peerswap/clightning"
 	"github.com/elementsproject/peerswap/peerswaprpc"
@@ -15,6 +16,41 @@ import (
 
 // Failure log dumping is consolidated via DumpOnFailure in test/failuredump.go
 
+// requestReportGrace is how long a cleanup waits for a swap request that is
+// still in flight to answer the cancelled context, so that its error can be
+// reported. The request is already cancelled by then, so this only covers the
+// hand off from the goroutine.
+const requestReportGrace = 5 * time.Second
+
+// reportRequestError reports what a swap request returned once the test ends.
+//
+// A case that does not check the response still has to say what the request
+// returned. A swap that is coop closed or refunded over csv ends in an error
+// for the caller, so the error can not be asserted on, but dropping it hides a
+// request that never started a swap at all: the test then waits out its
+// timeout for an opening transaction that was never going to come, and reports
+// that timeout instead of the reason for it.
+//
+// Call this before registering the cleanup that cancels the request, so that
+// the cancel runs first and this one can collect the error.
+func reportRequestError(t *testing.T, what string) chan<- error {
+	t.Helper()
+
+	done := make(chan error, 1)
+	t.Cleanup(func() {
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Logf("the %s request returned: %v", what, err)
+			}
+		case <-time.After(requestReportGrace):
+			t.Logf("the %s request had not returned when the test ended", what)
+		}
+	})
+
+	return done
+}
+
 func startClnLwkSwap(t *testing.T, params *testParams, checkResp bool) {
 	t.Helper()
 
@@ -24,6 +60,8 @@ func startClnLwkSwap(t *testing.T, params *testParams, checkResp bool) {
 	}
 
 	asset := "lbtc"
+	done := reportRequestError(t, params.swapType.String())
+
 	switch params.swapType {
 	case swap.SWAPTYPE_IN:
 		maker, ok := params.makerNode.(*CLightningNodeWithLiquid)
@@ -38,6 +76,7 @@ func startClnLwkSwap(t *testing.T, params *testParams, checkResp bool) {
 				Asset:               asset,
 				PremiumLimitRatePPM: params.premiumLimitRatePPM,
 			}, &response)
+			done <- err
 			if req != nil {
 				req.NoError(err)
 			}
@@ -55,6 +94,7 @@ func startClnLwkSwap(t *testing.T, params *testParams, checkResp bool) {
 				Asset:               asset,
 				PremiumLimitRatePPM: params.premiumLimitRatePPM,
 			}, &response)
+			done <- err
 			if req != nil {
 				req.NoError(err)
 			}
@@ -343,6 +383,9 @@ func startLndLwkSwap(
 	}
 
 	asset := "lbtc"
+
+	done := reportRequestError(t, requestType.String())
+
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 
@@ -375,6 +418,7 @@ func startLndLwkSwap(
 
 	go func() {
 		err := call(ctx)
+		done <- err
 		if req != nil {
 			req.NoError(err)
 		}
