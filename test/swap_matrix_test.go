@@ -159,7 +159,6 @@ func runLiquidLndLndSwapIn(t *testing.T) {
 func runLwkClnClnSwapIn(t *testing.T) {
 	t.Helper()
 
-	skipLWKTests(t)
 	IsIntegrationTest(t)
 	t.Parallel()
 
@@ -215,7 +214,6 @@ func runLwkMixedSwapIn(t *testing.T) {
 	t.Helper()
 
 	t.Run("cln_lnd", func(t *testing.T) {
-		skipLWKTests(t)
 		IsIntegrationTest(t)
 		t.Parallel()
 		cases := []struct {
@@ -254,7 +252,6 @@ func runLwkMixedSwapIn(t *testing.T) {
 	})
 
 	t.Run("lnd_cln", func(t *testing.T) {
-		skipLWKTests(t)
 		IsIntegrationTest(t)
 		t.Parallel()
 		cases := []struct {
@@ -299,7 +296,6 @@ func runLwkMixedSwapIn(t *testing.T) {
 func runLwkLndLndSwapIn(t *testing.T) {
 	t.Helper()
 
-	skipLWKTests(t)
 	IsIntegrationTest(t)
 	t.Parallel()
 
@@ -493,7 +489,6 @@ func runLiquidLndLndSwapOut(t *testing.T) {
 func runLwkClnClnSwapOut(t *testing.T) {
 	t.Helper()
 
-	skipLWKTests(t)
 	IsIntegrationTest(t)
 	t.Parallel()
 
@@ -552,7 +547,6 @@ func runLwkMixedSwapOut(t *testing.T) {
 	t.Helper()
 
 	t.Run("cln_lnd", func(t *testing.T) {
-		skipLWKTests(t)
 		IsIntegrationTest(t)
 		t.Parallel()
 		cases := []struct {
@@ -591,7 +585,6 @@ func runLwkMixedSwapOut(t *testing.T) {
 	})
 
 	t.Run("lnd_cln", func(t *testing.T) {
-		skipLWKTests(t)
 		IsIntegrationTest(t)
 		t.Parallel()
 		cases := []struct {
@@ -636,7 +629,6 @@ func runLwkMixedSwapOut(t *testing.T) {
 func runLwkLndLndSwapOut(t *testing.T) {
 	t.Helper()
 
-	skipLWKTests(t)
 	IsIntegrationTest(t)
 	t.Parallel()
 

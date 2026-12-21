@@ -191,6 +191,18 @@ test-matrix-liquid_mixed: test-bins
 test-matrix-liquid_lndlnd: test-bins
 	${INTEGRATION_TEST_ENV} go test ${INTEGRATION_TEST_OPTS} -run '^Test_Swap(In|Out)Matrix/(liquid_lndlnd).*$$' ./test
 
+.PHONY: test-matrix-lwk_clncln
+test-matrix-lwk_clncln: test-bins
+	${INTEGRATION_TEST_ENV} go test ${INTEGRATION_TEST_OPTS} -run '^Test_Swap(In|Out)Matrix/(lwk_clncln).*$$' ./test
+
+.PHONY: test-matrix-lwk_mixed
+test-matrix-lwk_mixed: test-bins
+	${INTEGRATION_TEST_ENV} go test ${INTEGRATION_TEST_OPTS} -run '^Test_Swap(In|Out)Matrix/(lwk_mixed).*$$' ./test
+
+.PHONY: test-matrix-lwk_lndlnd
+test-matrix-lwk_lndlnd: test-bins
+	${INTEGRATION_TEST_ENV} go test ${INTEGRATION_TEST_OPTS} -run '^Test_Swap(In|Out)Matrix/(lwk_lndlnd).*$$' ./test
+
 # Consolidated misc tests including CLN/LND-specific invariants and setup checks
 .PHONY: test-matrix-misc
 test-matrix-misc: test-bins
