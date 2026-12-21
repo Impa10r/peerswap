@@ -13,14 +13,6 @@ import (
 	"github.com/elementsproject/peerswap/testframework"
 )
 
-// skipLWKTests skips all LWK-related tests due to intermittent CI failures
-// See: https://github.com/ElementsProject/peerswap/actions/runs/16069080660/job/45350236095?pr=385
-func skipLWKTests(t *testing.T) {
-	t.Helper()
-
-	t.Skip("Skipping lwk_cln_test due to intermittent CI failures")
-}
-
 // Failure log dumping is consolidated via DumpOnFailure in test/failuredump.go
 
 func startClnLwkSwap(t *testing.T, params *testParams, checkResp bool) {
@@ -73,7 +65,6 @@ func startClnLwkSwap(t *testing.T, params *testParams, checkResp bool) {
 }
 
 func Test_ClnCln_LWKElements_SwapIn(t *testing.T) {
-	skipLWKTests(t)
 	IsIntegrationTest(t)
 	t.Parallel()
 
@@ -130,7 +121,6 @@ func Test_ClnCln_LWKElements_SwapIn(t *testing.T) {
 }
 
 func Test_ClnCln_LWKLiquid_SwapOut(t *testing.T) {
-	skipLWKTests(t)
 	IsIntegrationTest(t)
 	t.Parallel()
 
@@ -187,7 +177,6 @@ func Test_ClnCln_LWKLiquid_SwapOut(t *testing.T) {
 }
 
 func Test_ClnCln_LWKLiquid_BackendDown(t *testing.T) {
-	skipLWKTests(t)
 	IsIntegrationTest(t)
 	t.Parallel()
 

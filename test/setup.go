@@ -552,7 +552,7 @@ func clnclnLWKSetup(t *testing.T, fundAmt uint64) (
 	ctx, cancel := context.WithTimeout(context.Background(), testframework.TIMEOUT)
 	defer cancel()
 	requireNoError(t, electrsd.Run(ctx))
-	lwk.Process.Run()
+	requireNoError(t, lwk.Run(ctx))
 
 	builder.Start()
 
@@ -648,7 +648,7 @@ func lndlndLWKSetup(t *testing.T, fundAmt uint64) (
 	ctx, cancel := context.WithTimeout(context.Background(), testframework.TIMEOUT)
 	defer cancel()
 	requireNoError(t, electrsd.Run(ctx))
-	lwk.Process.Run()
+	requireNoError(t, lwk.Run(ctx))
 
 	builder.Start()
 
@@ -776,7 +776,7 @@ func mixedLWKSetup(t *testing.T, fundAmt uint64, funder fundingNode) (
 	ctx, cancel := context.WithTimeout(context.Background(), testframework.TIMEOUT)
 	defer cancel()
 	requireNoError(t, electrsd.Run(ctx))
-	lwk.Process.Run()
+	requireNoError(t, lwk.Run(ctx))
 
 	builder.Start()
 
@@ -922,7 +922,7 @@ func clnclnLWKLiquidSetup(t *testing.T, fundAmt uint64) (
 	ctx, cancel := context.WithTimeout(context.Background(), testframework.TIMEOUT)
 	defer cancel()
 	requireNoError(t, electrsd.Run(ctx))
-	lwk.Process.Run()
+	requireNoError(t, lwk.Run(ctx))
 
 	builder.Start()
 

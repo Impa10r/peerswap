@@ -48,11 +48,15 @@ func NewElectrs(testDir string, id int, elements *LiquidNode) (*Electrs, error) 
 
 func (e *Electrs) Run(ctx context.Context) error {
 	e.Process.Run()
+	// electrs indexes the chain before it opens its electrum port. Five
+	// retries of the default backoff give up after about six seconds,
+	// which it does not always manage, and the tests then failed with a
+	// connection refused that looked like a bug in the swap.
 	return backoff.Retry(func() error {
 		ec, err := electrum.NewClientTCP(ctx, e.RPCURL.Host)
 		if err != nil {
 			return err
 		}
 		return ec.Ping(ctx)
-	}, backoff.WithMaxRetries(backoff.NewExponentialBackOff(), 5))
+	}, backoff.WithContext(daemonStartBackoff(), ctx))
 }
