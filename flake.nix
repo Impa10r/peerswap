@@ -1,7 +1,7 @@
 {
   inputs = {
     # Base packages for devShell.
-    # nixpkgs is pinned via `flake.lock` (currently rev 3e41b24abd260e8f71dbe2f5737d24122f972158).
+    # nixpkgs is pinned via `flake.lock` (currently rev 2996381a2e5e795cb45c4fa0d24255d4684a71f1).
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
     rust-overlay = {
