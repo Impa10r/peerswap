@@ -64,16 +64,19 @@ jobs:
           ]
         # The lwk vectors run an electrs indexer and an lwk server on top of
         # the daemons every vector starts, so they need more of the runner
-        # than the rest. At the shared parallelism they starve each other,
-        # which shows up as daemons dropping their rpc connections rather
-        # than as a test that disagrees with the code.
+        # than the rest. At two, lwk_mixed failed three of four runs, a
+        # different case each time: a dial to the chain backend timing out,
+        # a claim that never reached the mempool, a csv claim that never
+        # ran. It passed the one run at one. A case takes longer there, but
+        # the vector still finishes in about nineteen minutes against the
+        # thirty the test binary is given.
         include:
           - vector: lwk_clncln
-            parallel: "2"
+            parallel: "1"
           - vector: lwk_mixed
-            parallel: "2"
+            parallel: "1"
           - vector: lwk_lndlnd
-            parallel: "2"
+            parallel: "1"
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
