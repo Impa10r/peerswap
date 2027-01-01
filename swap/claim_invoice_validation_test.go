@@ -53,7 +53,7 @@ func testRejectedClaimInvoiceReleasesChannel(t *testing.T, direction SwapType, i
 	// Backends cannot decode a malformed invoice. An RPC outage
 	// also must not strand an invoice rejected for amount or CLTV.
 	lc.recoverPaymentError = errors.New("invoice lookup unavailable")
-	messenger := &suspensionMessenger{}
+	messenger := &lastMessageMessenger{}
 	services.messenger = messenger
 	fsm := newSwapInReceiverFSM(data.GetId(), services, "peer")
 	states := map[string]StateType{

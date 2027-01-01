@@ -103,7 +103,7 @@ func pendingBitcoinSwap(scid string) *SwapStateMachine {
 	swap.Current = State_WaitCsv
 	swap.Data.SetState(swap.Current)
 	swap.Data.SwapOutRequest = &SwapOutRequestMessage{
-		SwapId: id, Network: suspensionBitcoinNetwork, ProtocolVersion: PEERSWAP_PROTOCOL_VERSION,
+		SwapId: id, Network: testBitcoinNetwork, ProtocolVersion: PEERSWAP_PROTOCOL_VERSION,
 		Scid: scid, Amount: 100000,
 	}
 	swap.Data.SwapOutAgreement = &SwapOutAgreementMessage{SwapId: id}
@@ -116,7 +116,7 @@ func TestRecoveryKeepsAllSavedSwapsOnChannel(t *testing.T) {
 	services.swapStore = openSwapStore(t, filepath.Join(t.TempDir(), "swaps.db"))
 	chain := &watchRecorder{}
 	services.bitcoinTxWatcher = chain
-	messages := &suspensionMessenger{}
+	messages := &lastMessageMessenger{}
 	services.messenger = messages
 	first := pendingBitcoinSwap(testSwapChannel)
 	second := pendingBitcoinSwap("100:2:3")
@@ -132,7 +132,7 @@ func TestRecoveryKeepsAllSavedSwapsOnChannel(t *testing.T) {
 		t.Helper()
 		id := first.SwapId
 		assertStoreError(t, s.OnSwapOutRequestReceived(id, "peer", first.Data.SwapOutRequest), AlreadyExistsError)
-		req := &SwapInRequestMessage{SwapId: id, Network: suspensionBitcoinNetwork}
+		req := &SwapInRequestMessage{SwapId: id, Network: testBitcoinNetwork}
 		assertStoreError(t, s.OnSwapInRequestReceived(id, "peer", req), AlreadyExistsError)
 		assertError(t, s.OnSwapOutRequestReceived(id, "other", first.Data.SwapOutRequest),
 			ErrReceivedMessageFromUnexpectedPeer("other", id).Error())
@@ -176,7 +176,7 @@ func TestFailedCreateReleasesRequest(t *testing.T) {
 	store := openSwapStore(t, filepath.Join(t.TempDir(), "swaps.db"))
 	failure := errors.New("write failed")
 	services.swapStore = failingCreateStore{store, failure}
-	messages := &suspensionMessenger{}
+	messages := &lastMessageMessenger{}
 	services.messenger = messages
 	s := NewSwapService(services)
 	req := pendingBitcoinSwap(testSwapChannel).Data.SwapOutRequest

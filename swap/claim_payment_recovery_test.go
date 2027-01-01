@@ -73,7 +73,7 @@ func TestBitcoinUnresolvedPaymentRetainsKeyAndResumes(t *testing.T) {
 		t.Run(string(state), func(t *testing.T) {
 			services, data, watcher := bitcoinPaymentFixture(t, 802_000, 504)
 			data.OpeningTxHex = bitcoinTestOpeningHex
-			messenger := &suspensionMessenger{}
+			messenger := &lastMessageMessenger{}
 			services.messenger = messenger
 			if state == State_SwapInReceiver_SendCoopClose {
 				data.NextMessage = []byte("previously prepared cooperative close")
@@ -137,7 +137,7 @@ func TestBitcoinCoopCloseChecksPaymentBeforeConfirmation(t *testing.T) {
 			assertEqual(t, "", data.OpeningTxHex)
 			// Recovery may resume a previously prepared refund message.
 			data.NextMessage = []byte("saved cooperative close")
-			messenger := &suspensionMessenger{}
+			messenger := &lastMessageMessenger{}
 			services.messenger = messenger
 			lc := services.lightning.(*dummyLightningClient)
 			lc.recoverPaymentPreimage = tc.preimage

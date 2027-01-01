@@ -3,7 +3,6 @@ package test
 import (
 	"math"
 	"os"
-	"strings"
 	"testing"
 
 	"github.com/elementsproject/peerswap/swap"
@@ -31,10 +30,6 @@ func Test_SwapInMatrix(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if strings.HasPrefix(tc.name, "liquid_") || strings.HasPrefix(tc.name, "lwk_") {
-				runLiquidSuspension(t, tc.name)
-				return
-			}
 			tc.run(t)
 		})
 	}
@@ -369,10 +364,6 @@ func Test_SwapOutMatrix(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if strings.HasPrefix(tc.name, "liquid_") || strings.HasPrefix(tc.name, "lwk_") {
-				runLiquidSuspension(t, tc.name)
-				return
-			}
 			tc.run(t)
 		})
 	}

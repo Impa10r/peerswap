@@ -430,9 +430,6 @@ func (s *SwapService) OnCsvPassed(swapId string) error {
 // todo move wallet and chain / channel validation logic here
 // SwapOut starts a new swap out process
 func (s *SwapService) SwapOut(peer string, chain string, channelId string, initiator string, amtSat uint64, premiumLimitRatePpm int64) (*SwapStateMachine, error) {
-	if chain == l_btc_chain {
-		return nil, ErrNewLiquidSwapsDisabled
-	}
 	if !validSwapAmount(amtSat) {
 		return nil, errSwapAmount
 	}
@@ -493,9 +490,6 @@ func (s *SwapService) SwapOut(peer string, chain string, channelId string, initi
 // todo check prerequisites
 // SwapIn starts a new swap in process
 func (s *SwapService) SwapIn(peer string, chain string, channelId string, initiator string, amtSat uint64, premiumLimitRatePPM int64) (*SwapStateMachine, error) {
-	if chain == l_btc_chain {
-		return nil, ErrNewLiquidSwapsDisabled
-	}
 	if !validSwapAmount(amtSat) {
 		return nil, errSwapAmount
 	}
@@ -624,9 +618,6 @@ func (s *SwapService) OnSwapInRequestReceived(swapId *SwapId, peerId string, mes
 		return err
 	}
 	defer s.releaseRequest(swapId.String())
-	if message.Network == "" || message.Asset != "" {
-		return s.rejectNewLiquidSwap(swapId, peerId)
-	}
 	if !s.authorizeRequest(peerId, message) {
 		return s.declineRequest(swapId, peerId)
 	}
@@ -687,9 +678,6 @@ func (s *SwapService) OnSwapOutRequestReceived(swapId *SwapId, peerId string, me
 		return err
 	}
 	defer s.releaseRequest(swapId.String())
-	if message.Network == "" || message.Asset != "" {
-		return s.rejectNewLiquidSwap(swapId, peerId)
-	}
 	if !s.authorizeRequest(peerId, message) {
 		return s.declineRequest(swapId, peerId)
 	}
