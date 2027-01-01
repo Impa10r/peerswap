@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/big"
 	"net"
+	"os"
 	"reflect"
 	"runtime"
 	"strconv"
@@ -155,64 +156,91 @@ type PortMap struct {
 
 var usedPorts = &PortMap{ports: make(map[int]struct{})}
 
-func GetFreePort() (port int, err error) {
-	var a *net.TCPAddr
-	var l *net.TCPListener
+// A port is picked by binding it, closing the listener and handing the number
+// to a daemon, which binds it itself some time later. The port is unbound in
+// between, so anything on the machine can take it.
+//
+// That makes the kernel's ephemeral range a bad place to pick from: every
+// outbound connection the daemons make draws a source port from it, and one
+// of those can land on a port that has been handed out but not yet bound. The
+// test then sees a daemon that never answers, an EOF from an rpc call, or a
+// connection refused, none of which say anything about the code under test.
+//
+// Pick from a band below the ephemeral range instead. Nothing on the machine
+// allocates there without being told to.
+var (
+	portBandOnce sync.Once
+	portBandLow  int
+	portBandHigh int
+)
 
-	var esc int
-	for {
-		if esc >= 10 {
-			return 0, fmt.Errorf("could not find a free port in 10 tries/")
-		}
+// portBand returns the range ports are picked from, kept clear of the
+// kernel's ephemeral range.
+func portBand() (int, int) {
+	portBandOnce.Do(func() {
+		portBandLow, portBandHigh = 15000, 30000
 
-		a, err = net.ResolveTCPAddr("tcp", "localhost:0")
+		b, err := os.ReadFile("/proc/sys/net/ipv4/ip_local_port_range")
 		if err != nil {
+			// Not Linux, or not readable. The default band is below the
+			// usual ephemeral ranges.
 			return
 		}
-
-		l, err = net.ListenTCP("tcp", a)
-		if err != nil {
+		var lo, hi int
+		if _, err := fmt.Sscan(string(b), &lo, &hi); err != nil {
 			return
 		}
-
-		// Check if port is registered by us.
-		usedPorts.Lock()
-		if _, ok := usedPorts.ports[l.Addr().(*net.TCPAddr).Port]; !ok {
-			// Not registered -> register it.
-			usedPorts.ports[l.Addr().(*net.TCPAddr).Port] = struct{}{}
-			usedPorts.Unlock()
-			l.Close()
-			return l.Addr().(*net.TCPAddr).Port, nil
+		if lo <= portBandHigh {
+			portBandHigh = lo - 1
+			if portBandLow >= portBandHigh {
+				portBandLow = portBandHigh - 5000
+			}
 		}
-		// Is registered -> continue
-		usedPorts.Unlock()
-		l.Close()
-		esc++
+	})
+	return portBandLow, portBandHigh
+}
+
+// GetFreePort returns a port no other caller has been given and that nothing
+// was listening on when it was checked.
+func GetFreePort() (int, error) {
+	low, high := portBand()
+	if low >= high {
+		return 0, fmt.Errorf("no usable port band: %d-%d", low, high)
 	}
+
+	span := big.NewInt(int64(high - low + 1))
+	for range 1000 {
+		n, err := rand.Int(rand.Reader, span)
+		if err != nil {
+			return 0, err
+		}
+		port := low + int(n.Int64())
+
+		usedPorts.Lock()
+		if _, taken := usedPorts.ports[port]; taken {
+			usedPorts.Unlock()
+			continue
+		}
+		// Claim it before the bind check, so that a port something else
+		// holds is not handed to another caller either.
+		usedPorts.ports[port] = struct{}{}
+		usedPorts.Unlock()
+
+		l, err := net.ListenTCP("tcp", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port})
+		if err != nil {
+			// In use by something outside these tests. It stays claimed.
+			continue
+		}
+		l.Close()
+		return port, nil
+	}
+	return 0, fmt.Errorf("could not find a free port in %d-%d in 1000 tries", low, high)
 }
 
 func FreePort(port int) {
 	usedPorts.Lock()
 	defer usedPorts.Unlock()
 	delete(usedPorts.ports, port)
-}
-
-func GetFreePorts(n int) ([]int, error) {
-	var ports []int
-	for i := 0; i < n; i++ {
-		a, err := net.ResolveTCPAddr("tcp", "localhost:0")
-		if err != nil {
-			return nil, err
-		}
-
-		l, err := net.ListenTCP("tcp", a)
-		if err != nil {
-			return nil, err
-		}
-		defer l.Close()
-		ports = append(ports, l.Addr().(*net.TCPAddr).Port)
-	}
-	return ports, nil
 }
 
 func GenerateRandomString(n int) (string, error) {
