@@ -1,28 +1,24 @@
-> [!WARNING]
-> **PeerSwap will reach end of life on April 30, 2027.**
+> [!IMPORTANT]
+> **Liquid swaps are enabled again in v7.0.4.**
 >
-> PeerSwap does peer-to-peer atomic swaps that rebalance Lightning channels using on-chain bitcoin or LBTC. We have decided to retire PeerSwap and focus on other Lightning infrastructure. Because PeerSwap handles real funds, we are winding it down carefully rather than just letting development stop.
->
-> [PeerSwap v7.0.3](https://github.com/ElementsProject/peerswap/releases/tag/v7.0.3) includes [security fixes](https://github.com/ElementsProject/peerswap/security/advisories) for Core Lightning and LND. Other reported issues may still put funds at risk.
->
-> **Stop initiating swaps.** Disable incoming swap requests with the command for your node.
->
-> - Core Lightning: `lightning-cli peerswap-allowswaprequests 0`
-> - LND: `pscli allowswaprequests --allow_swaps=false`
->
-> Keep your node, wallet and chain backend online until all open swaps complete or refund. Once you have no open swaps, we recommend you stop running PeerSwap.
->
-> If you continue running PeerSwap, follow the [upgrade guide](./docs/upgrade.md) to upgrade to **v7.0.3**. Proceed only when the active swap check succeeds and returns an empty list. After restarting, verify that `allow_new_swaps` is still false.
->
-> Until April 30, 2027, we will only ship critical bug fixes and security fixes. After that, we will archive the repository. The code will stay public under the MIT license, and anyone who wants to fork it and keep it going is free to.
->
-> Thank you to Yusuke Shimizu for maintaining PeerSwap, to everyone who contributed to the project or ran it, and to the researchers who reported issues responsibly.
+> v7.0.1 and v7.0.2 disabled new L-BTC swaps after the
+> [Liquid network security incident](https://blog.liquid.net/liquid-network-security-incident-assessment/)
+> of 2026-09-06. The network has run again since 2026-09-10 on Elements
+> v23.3.4, which fixes the flaw. Run elementsd v23.3.4 or later before you
+> swap L-BTC.
 
 > [!NOTE]
-> **New L-BTC swaps have been disabled in both directions since v7.0.1.**
-> Recovery remains available for existing swaps. Keep your PeerSwap data
-> and wallet backups, and leave your Liquid backend configured until all
-> open L-BTC swaps complete or are refunded.
+> **This is a community fork, and development continues here.**
+>
+> Upstream [ElementsProject/peerswap](https://github.com/ElementsProject/peerswap)
+> announced end of life on April 30, 2027 and will archive the repository then.
+> This fork carries the project forward, with upstream's security fixes through
+> v7.0.3 included. PeerSwap is beta-grade software that moves real funds: follow
+> the [upgrade guide](./docs/upgrade.md) when you move between versions.
+>
+> Thanks to Yusuke Shimizu for maintaining PeerSwap upstream, to everyone who
+> contributed to it or ran it, and to the researchers who reported issues
+> responsibly.
 
 ![peerswap logo](./docs/img/peerswap-logo.png)
 # PeerSwap
