@@ -198,6 +198,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-elements": {
+      "locked": {
+        "lastModified": 1798699736,
+        "narHash": "sha256-xQAWkXG5n1Reh5VymMyQsbUHhemRqeKTVYo7jw7jr1o=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "2996381a2e5e795cb45c4fa0d24255d4684a71f1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "2996381a2e5e795cb45c4fa0d24255d4684a71f1",
+        "type": "github"
+      }
+    },
     "nixpkgs-mdbook": {
       "locked": {
         "lastModified": 1733229606,
@@ -287,6 +303,7 @@
         "flake-utils": "flake-utils_2",
         "lwk-flake": "lwk-flake",
         "nixpkgs": "nixpkgs_3",
+        "nixpkgs-elements": "nixpkgs-elements",
         "rust-overlay": "rust-overlay_3"
       }
     },
