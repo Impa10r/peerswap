@@ -20,12 +20,22 @@
     lwk-flake = {
       url = "github:blockstream/lwk/1095b82575fdddc38534ea266d38eee5332350bf";
     };
+
+    # Elements only. The Liquid network incident of 2026-09-06 is fixed in
+    # Elements v23.3.4, and the nixpkgs pinned above still carries 23.3.3.
+    # Moving the main nixpkgs to this revision instead would also move
+    # bitcoind to 32.2 and lnd to 0.22.0-beta, which the integration tests
+    # do not pass against yet.
+    nixpkgs-elements = {
+      url = "github:NixOS/nixpkgs/2996381a2e5e795cb45c4fa0d24255d4684a71f1";
+    };
   };
 
   outputs =
     {
       self,
       nixpkgs,
+      nixpkgs-elements,
       flake-utils,
       lwk-flake,
       blockstream-electrs,
@@ -37,6 +47,13 @@
         pkgs = import nixpkgs {
           system = system;
         };
+
+        # Elements daemon from `inputs.nixpkgs-elements`, not from the pinned
+        # nixpkgs. Version check (inside `nix develop`): `elementsd --version`
+        elementsd-fixed =
+          (import nixpkgs-elements {
+            system = system;
+          }).elementsd;
 
         # Liquid-capable electrs build (from the Blockstream electrs flake input).
         # Version check (inside `nix develop`): `electrs --version`
@@ -63,9 +80,9 @@
             # Bitcoin/Elements daemons (used by integration tests / local networks).
             # Version checks:
             # - `bitcoind --version` (bitcoind 31.0)
-            # - `elementsd --version` (elementsd 23.3.3)
+            # - `elementsd --version` (elementsd 23.3.4, from nixpkgs-elements)
             bitcoind
-            elementsd
+            elementsd-fixed
 
             # Lightning implementations (used by integration tests / local setups).
             # Version checks:
