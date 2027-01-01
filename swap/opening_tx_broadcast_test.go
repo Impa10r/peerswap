@@ -80,7 +80,7 @@ func newOpeningFixture(t *testing.T) *openingFixture {
 	_, _, pubkey, _, scid := getTestParams()
 	f.fsm = newSwapInSenderFSM(services, "self", f.peer)
 	_, err := f.fsm.SendEvent(Event_SwapInSender_OnSwapInRequested, &SwapInRequestMessage{
-		SwapId: f.fsm.SwapId, Amount: 100_000, Scid: scid, Network: suspensionBitcoinNetwork,
+		SwapId: f.fsm.SwapId, Amount: 100_000, Scid: scid, Network: testBitcoinNetwork,
 		Pubkey: pubkey, ProtocolVersion: PEERSWAP_PROTOCOL_VERSION,
 	})
 	assertNoError(t, err)

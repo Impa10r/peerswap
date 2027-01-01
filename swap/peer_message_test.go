@@ -39,7 +39,7 @@ func TestUnexpectedAgreementDoesNotChangeSwap(t *testing.T) {
 	store := &dummyStore{dataMap: make(map[string]*SwapStateMachine)}
 	fsm := newSwapOutSenderFSM(&SwapServices{swapStore: store}, "self", "peer")
 	fsm.Current = State_SwapOutSender_AwaitAgreement
-	fsm.Data.SwapOutRequest = &SwapOutRequestMessage{SwapId: fsm.SwapId, Network: suspensionBitcoinNetwork}
+	fsm.Data.SwapOutRequest = &SwapOutRequestMessage{SwapId: fsm.SwapId, Network: testBitcoinNetwork}
 	// Neither a well-formed nor an invalid swap-in agreement belongs to
 	// this swap-out. An invalid one must not trigger a cancellation.
 	for _, pubkey := range []string{getRandom33ByteHexString(), ""} {

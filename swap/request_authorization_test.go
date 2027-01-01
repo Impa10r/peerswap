@@ -101,11 +101,11 @@ func TestIncomingRequestAuthorization(t *testing.T) {
 					balance:              123456789,
 				}
 				p := &requestPolicy{dummyPolicy: services.policy.(*dummyPolicy), allowed: true}
-				messenger := &suspensionMessenger{}
+				messenger := &lastMessageMessenger{}
 				services.lightning, services.policy, services.messenger = lightning, p, messenger
 				r := requestSetup{
 					services: services, lightning: lightning, policy: p,
-					scid: testSwapChannel, network: suspensionBitcoinNetwork, version: PEERSWAP_PROTOCOL_VERSION,
+					scid: testSwapChannel, network: testBitcoinNetwork, version: PEERSWAP_PROTOCOL_VERSION,
 				}
 				if tc.configure != nil {
 					tc.configure(&r)
