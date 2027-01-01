@@ -560,6 +560,13 @@ func checkClnVersion(network string, fullVersionString string) (bool, error) {
 
 // setPanicLogger duplicates calls to Stderr to a file in the lightning peerswap directory
 func setPanicLogger() (func() error, error) {
+	// lightningd starts plugins with LIGHTNINGD_PLUGIN set and the working
+	// directory set to <lightning-dir>/<network>. Run any other way (by hand,
+	// from a source tree), the working directory is arbitrary and stderr is
+	// already visible, so leave it alone instead of creating peerswap/ there.
+	if _, ok := os.LookupEnv("LIGHTNINGD_PLUGIN"); !ok {
+		return func() error { return nil }, nil
+	}
 
 	// Get working directory ("default is ~/.lightning/<network>")
 	wd, err := os.Getwd()
@@ -575,7 +582,7 @@ func setPanicLogger() (func() error, error) {
 		return nil, err
 	}
 
-	panicLogFile, err := os.OpenFile(filepath.Join(wd, "peerswap/peerswap-panic-log"), os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
+	panicLogFile, err := os.OpenFile(filepath.Join(newpath, "peerswap-panic-log"), os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
 	if err != nil {
 		return nil, err
 	}
