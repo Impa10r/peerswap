@@ -12,9 +12,11 @@ import (
 const (
 	liquidMainnetChain = "liquidv1"
 
-	minLiquidMainnetElementsVersion           = 230301
-	minLiquidMainnetElementsVersionString     = "23.3.1"
-	recommendedLiquidMainnetElementsVersion   = "23.3.3"
+	// Liquid mainnet needs 23.3.1 for ELIP 203, and 23.3.4 for the flaw
+	// behind the network incident of 2026-09-06. The network has run on
+	// 23.3.4 since 2026-09-10, so an older node is both unsafe and behind.
+	minLiquidMainnetElementsVersion           = 230304
+	minLiquidMainnetElementsVersionString     = "23.3.4"
 	unsupportedLiquidMainnetElementsErrorText = "unsupported elementsd version for Liquid mainnet"
 )
 
@@ -84,14 +86,15 @@ func validateLiquidMainnetElementsVersion(chain string, version int, subversion 
 	}
 
 	return fmt.Errorf(
-		"%s: Liquid mainnet requires elementsd %s or newer after ELIP 203; "+
-			"detected version %s (%s). Upgrade to Elements %s or newer, preferably %s",
+		"%s: Liquid mainnet requires elementsd %s or newer, which follows the "+
+			"chain tip after ELIP 203 and fixes the flaw behind the network "+
+			"incident of 2026-09-06; detected version %s (%s). Upgrade to "+
+			"Elements %s or newer",
 		unsupportedLiquidMainnetElementsErrorText,
 		minLiquidMainnetElementsVersionString,
 		formatElementsVersion(version),
 		subversion,
 		minLiquidMainnetElementsVersionString,
-		recommendedLiquidMainnetElementsVersion,
 	)
 }
 

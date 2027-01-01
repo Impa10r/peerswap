@@ -23,16 +23,30 @@ func TestValidateLiquidMainnetElementsVersion(t *testing.T) {
 			wantErr:    true,
 		},
 		{
-			name:       "liquid mainnet accepts 23.3.1",
+			name:       "liquid mainnet rejects 23.3.1",
 			chain:      liquidMainnetChain,
 			version:    230301,
 			subversion: "/Elements Core:23.3.1/",
+			wantErr:    true,
 		},
 		{
-			name:       "liquid mainnet accepts 23.3.3",
+			name:       "liquid mainnet rejects 23.3.3",
 			chain:      liquidMainnetChain,
 			version:    230303,
 			subversion: "/Elements Core:23.3.3/",
+			wantErr:    true,
+		},
+		{
+			name:       "liquid mainnet accepts 23.3.4",
+			chain:      liquidMainnetChain,
+			version:    230304,
+			subversion: "/Elements Core:23.3.4/",
+		},
+		{
+			name:       "liquid mainnet accepts 23.3.10",
+			chain:      liquidMainnetChain,
+			version:    230310,
+			subversion: "/Elements Core:23.3.10/",
 		},
 		{
 			name:       "liquid testnet does not enforce mainnet minimum",
@@ -64,7 +78,6 @@ func TestValidateLiquidMainnetElementsVersion(t *testing.T) {
 			for _, want := range []string{
 				unsupportedLiquidMainnetElementsErrorText,
 				minLiquidMainnetElementsVersionString,
-				recommendedLiquidMainnetElementsVersion,
 				tt.subversion,
 			} {
 				if !strings.Contains(err.Error(), want) {
