@@ -17,7 +17,7 @@ If you would rather just download the binary instead, skip to the next section.
 
 Download the `elementsd` binary release [here](https://github.com/ElementsProject/elements/releases). 
 > [!IMPORTANT]
-> Liquid mainnet L-BTC swaps require Elements 23.3.1 or newer. Elements 23.3.3 is the recommended stable release. The [ELIP 203](https://raw.githubusercontent.com/ElementsProject/ELIPs/main/elip-0203.mediawiki) Liquid mainnet hard fork is active, and older `elementsd` versions cannot follow the post-fork chain. You can find current binaries on the [Elements releases](https://github.com/ElementsProject/elements/releases) page.
+> Liquid mainnet L-BTC swaps require Elements 23.3.4 or newer, and PeerSwap refuses to start against an older node. Two changes make it the minimum: the [ELIP 203](https://raw.githubusercontent.com/ElementsProject/ELIPs/main/elip-0203.mediawiki) Liquid mainnet hard fork is active, and older `elementsd` versions cannot follow the post-fork chain; and 23.3.4 fixes the flaw behind the [network security incident](https://blog.liquid.net/liquid-network-security-incident-assessment/) of 2026-09-06, which the network has run on since 2026-09-10. You can find current binaries on the [Elements releases](https://github.com/ElementsProject/elements/releases) page.
 
 Extract the archive
 
